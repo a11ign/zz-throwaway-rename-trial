@@ -1,0 +1,27 @@
+name: ten-page-multiline-urls
+on:
+  workflow_dispatch:
+jobs:
+  screen-reader:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - uses: a11ign/a11ign@0f2c1912f102f14c14e3d53f33fd27a029a62a2b   # a11ign/a11ign PR #4236 head, row #4221
+        id: witness
+        with:
+          urls: |
+            https://www.w3.org/WAI/
+            https://www.w3.org/WAI/fundamentals/
+            https://www.w3.org/WAI/standards-guidelines/
+            https://www.w3.org/WAI/test-evaluate/
+            https://www.w3.org/WAI/tutorials/
+            https://www.w3.org/WAI/people-use-web/
+            https://www.w3.org/WAI/business-case/
+            https://www.w3.org/WAI/policies/
+            https://www.w3.org/WAI/about/
+            https://www.w3.org/WAI/news/
+          max-pages: "10"
+          comment-on-pr: "false"
+          fail-on: never
