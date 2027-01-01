@@ -1,0 +1,42 @@
+name: a11-1229-trial
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The claims a token is asked with
+        run: |
+          curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=octo-sts.dev" |
+            python3 -c 'import sys,json,base64; p=json.load(sys.stdin)["value"].split(".")[1]; c=json.loads(base64.urlsafe_b64decode(p+"=="*2)); print({k:c[k] for k in ("sub","job_workflow_ref","repository")})'
+      - id: old
+        continue-on-error: true
+        uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05
+        with:
+          scope: ${{ github.repository }}
+          identity: trial-old
+      - id: new
+        continue-on-error: true
+        uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05
+        with:
+          scope: ${{ github.repository }}
+          identity: trial-new
+      - id: both
+        continue-on-error: true
+        uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05
+        with:
+          scope: ${{ github.repository }}
+          identity: trial-both
+      - id: both-by-old-scope
+        continue-on-error: true
+        uses: octo-sts/action@f603d3be9d8dd9871a265776e625a27b00effe05
+        with:
+          scope: a11ign/zz-throwaway-multiline-4221
+          identity: trial-both
+      - name: What each policy answered
+        run: echo 'old=${{ steps.old.outcome }} new=${{ steps.new.outcome }} both=${{ steps.both.outcome }} both-by-old-scope=${{ steps.both-by-old-scope.outcome }}'
